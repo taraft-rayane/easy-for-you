@@ -16,39 +16,45 @@ This project replaces that with a simple app where:
 
 | Role | Can do |
 |---|---|
-| **Supervisor** | Create, disable and reset sub-shop accounts, export activation files, see data from all shops |
+| **Supervisor** | Create additional supervisor and sub-shop accounts, reset sub-shop passwords, see data from all shops |
 | **Sub-shop** | Manage its own stock, rentals and daily declaration (it is also the seller) |
 
 ## Features
 
-**Done**
+**Implemented foundation**
 - Local SQLite database, created automatically, with dated backups
-- Login screen, first-run setup, forced password change for temporary passwords
-- Argon2 password hashing, lockout after 5 failed attempts, auto-lock after 10 minutes of inactivity
-- Supervisor recovery code
-- Sub-shop installation with an **activation file** (the temporary password is never stored in clear)
-- Supervisor screen: create, enable/disable and reset sub-shops
+- First-run supervisor setup and sign-in
+- Supervisor can create sub-shop accounts with generated temporary passwords that must be changed on first sign-in
+- Argon2 password hashing, lockout after 5 failed attempts, and auto-lock after 10 minutes of inactivity
+- Supervisor recovery code; recovery rotates the code
+- Password change and role-specific dashboards
+- Supervisor sub-shop overview and temporary-password reset
+- Supervisor can create additional supervisor accounts, each with its own recovery code
+- Sub-shop clothing inventory with per-shop garment codes, status, rental price, and deposit
+- Sub-shop dashboard with per-store inventory counts, latest clothing additions, and quick actions
+
+Editing/disabling accounts, activation-file installation, rental workflows, and daily declarations are not implemented yet. Location and declaration entries are currently placeholders.
 
 **Planned**
 - Rentals: new rental, payment status (unpaid / partial / paid), return tracking, availability by date
-- Stock: garments with size, colour and state; add and search
+- Stock: garment search and editing
 - End-of-day declaration
 - Push sub-shop data to the supervisor (signed sync files, shared via a cloud folder)
 - Excel import for existing shops
 
 ## Tech stack
 
-Python · PySide6 (Qt) · SQLite · argon2-cffi
+Python · Tkinter · SQLite · argon2-cffi
 
 ## Project layout
 
 | File | Role |
 |---|---|
-| `app.py` | Qt interface: login, installation, main window |
-| `auth.py` | Accounts, roles, lockout, recovery, activation files |
-| `base.py` | Database creation, opening, backup |
-| `schema_location.sql` | Full relational schema |
-| `test_auth.py`, `test_app.py` | Automated tests |
+| `app.py` | Desktop interface: first-run setup, login, recovery, and session lock |
+| `auth.py` | Supervisor setup, sub-shop account creation, password hashing, lockout, and recovery |
+| `base.py` | Database location, connection, initialization, and backup |
+| `schema_location.sql` | Initial schema for shops, users, and settings |
+| `test_auth.py`, `test_app.py` | Authentication and database tests |
 
 ## Getting started
 
@@ -57,7 +63,7 @@ pip install -r requirements.txt
 python app.py
 ```
 
-On first launch, choose **Supervisor** to create the main account, or **Sub-shop** to load an activation file. Data is stored in `%APPDATA%\GestionLocation` on Windows.
+On first launch, create the initial **Supervisor** account and save the recovery code shown by the app. Once signed in, a supervisor can create additional supervisor accounts from the dashboard; each account receives its own recovery code. Data is stored in `%APPDATA%\GestionLocation` on Windows. Supervisors can also create sub-shop accounts, and sub-shops can add clothing items to their own inventory.
 
 ## Tests
 
@@ -74,4 +80,4 @@ python test_app.py
 
 ## Status
 
-Work in progress. The authentication and installation module is done, and the rental module is next.
+Work in progress. The local database and supervisor authentication foundation are implemented. Sub-shop installation, rentals, stock, and daily declarations are next.
